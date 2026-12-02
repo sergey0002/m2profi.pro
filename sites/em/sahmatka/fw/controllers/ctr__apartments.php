@@ -778,14 +778,21 @@ function act__order()
     $show_done_template = false;
     $done_message = '';
 
+    $booking_blocked = em_booking_blocked();
+    $booking_blocked_message = 'Бронирование квартир для вашей учётной записи отключено. Обратитесь в отдел продаж.';
+
     // === 0. Обработка subact (если пришел из GET)
     if ($subact && !empty($broni) && !empty($broni['b_id'])) {
         if ($subact == 'upbroni') {
-            $sa->up_broni($broni['b_id'], 4, 'Продление пользователем');
-            $date_start = time();
-            $date_end = $date_start + $days_left*24*3600;
-           
-            $done_message = "Бронь продлена!<br>Ваша бронь активна ещё <b>$days_left</b> дней — до <b>".date('d.m.Y', $date_end)."</b>.";
+            if ($booking_blocked) {
+                $done_message = $booking_blocked_message;
+            } else {
+                $sa->up_broni($broni['b_id'], 4, 'Продление пользователем');
+                $date_start = time();
+                $date_end = $date_start + $days_left*24*3600;
+
+                $done_message = "Бронь продлена!<br>Ваша бронь активна ещё <b>$days_left</b> дней — до <b>".date('d.m.Y', $date_end)."</b>.";
+            }
         } elseif ($subact == 'unsetbroni') {
             $sa->up_broni($broni['b_id'], 2, 'Отмена пользователем');
             $done_message = "Бронь отменена. Квартира снова доступна для бронирования.";
@@ -903,7 +910,10 @@ function act__order()
 
         // 2. Пользователь-агент: только если квартира свободна
         elseif ($show_form && $_SESSION['sh_id']) {
-            if ($isManualMode) {
+            if ($booking_blocked) {
+                $err_m[] = $booking_blocked_message;
+                $show_form = false;
+            } elseif ($isManualMode) {
                 $err_m[] = $manualMessage;
                 $show_form = false;
             } elseif ($stat != '' && $stat != '2' && $stat != '5' && $stat != '0') {
@@ -960,6 +970,12 @@ function act__order()
     // --- Вывод шаблона ---
     if ($isManualMode && $is_user) {
         $show_form = false;
+    }
+    if ($booking_blocked) {
+        $show_form = false;
+        if (!$err_m) {
+            $err_m[] = $booking_blocked_message;
+        }
     }
 
     $tpl_data = [

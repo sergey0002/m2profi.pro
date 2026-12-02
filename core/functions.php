@@ -79,7 +79,7 @@ if (!function_exists('em_keys_access')) {
 			return true;
 		}
 		$defaults = array(
-			'write'    => array('logins' => array('op15'), 'ids' => array(1344)),
+			'write'    => array('logins' => array('op15'), 'ids' => array()),
 			'add'      => array('logins' => array('op15'), 'ids' => array()),
 			'schedule' => array('logins' => array('op15'), 'ids' => array()),
 		);
@@ -118,6 +118,34 @@ if (!function_exists('em_keys_schedule_access')) {
 	function em_keys_schedule_access($login = null, $id = null)
 	{
 		return em_keys_access('schedule', $login, $id);
+	}
+}
+
+if (!function_exists('em_booking_blocked')) {
+	/**
+	 * Запрет на бронирование квартир.
+	 * Список — $GLOBALS['config']['booking_blocked_logins'] / ['booking_blocked_ids'].
+	 * По умолчанию заблокирован пользователь id 1344.
+	 */
+	function em_booking_blocked($login = null, $id = null)
+	{
+		if ($login === null) {
+			$login = isset($_SESSION['sh_login']) ? (string) $_SESSION['sh_login'] : '';
+		}
+		if ($id === null) {
+			$id = isset($_SESSION['sh_id']) ? (int) $_SESSION['sh_id'] : 0;
+		}
+		if (check_access('admin', $login)) {
+			return false;
+		}
+		$logins = !empty($GLOBALS['config']['booking_blocked_logins']) && is_array($GLOBALS['config']['booking_blocked_logins'])
+			? $GLOBALS['config']['booking_blocked_logins'] : array();
+		$ids = !empty($GLOBALS['config']['booking_blocked_ids']) && is_array($GLOBALS['config']['booking_blocked_ids'])
+			? $GLOBALS['config']['booking_blocked_ids'] : array(1344);
+		if ($login !== '' && in_array($login, $logins, true)) {
+			return true;
+		}
+		return $id > 0 && in_array($id, $ids, true);
 	}
 }
 

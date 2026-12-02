@@ -85,7 +85,10 @@ elseif($_GET[broni_up] && $_GET[broni_id]) // Продление брони
 {
 	// Добавляем новую запись бронирования в брони
 	// обновляем статус квартиры в аппартаментах
-	$sa->up_broni( $_GET[broni_id] , 4 );
+	if(!em_booking_blocked())
+	{
+		$sa->up_broni( $_GET[broni_id] , 4 );
+	}
 }
 
 

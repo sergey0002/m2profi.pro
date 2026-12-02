@@ -158,6 +158,12 @@ if($_GET['action'] == 'broni'  )
 	  }
 	elseif( ($_POST || $_FILES ) && $_SESSION['sh_login'] != 'admin' &&  $_SESSION['sh_login'] != 'demo_admin' && $_SESSION['sh_login'] != 'em_nsv'  && $_SESSION['sh_id']  )
 	{
+		if(em_booking_blocked())
+		{
+			print '<h2 style="color:red">Бронирование квартир для вашей учётной записи отключено. Обратитесь в отдел продаж.</h2>';
+		}
+		else
+		{
  
 		// Получаем статус квартиры
 		$sql = 'SELECT * FROM broni LEFT JOIN users ON broni.user_id = users.id  WHERE home_id="'.$_GET['home_id'].'" AND  section_id="'.$_GET['section_id'].'" AND floor="'.$_GET['floor'].'" AND 
@@ -278,7 +284,7 @@ if($_GET['action'] == 'broni'  )
 	}//проверка формы
 		
 		
-	}}
+	}}}
  }
  
  
@@ -446,7 +452,7 @@ $apartment_num = 64;
     </form>
 	<?
 	}
-	elseif($_SESSION['sh_login'] != 'admin' &&  $_SESSION['sh_login'] != 'demo_admin' && $_SESSION['sh_login'] !='em_nsv'  ) // Админ агентства или агент
+	elseif($_SESSION['sh_login'] != 'admin' &&  $_SESSION['sh_login'] != 'demo_admin' && $_SESSION['sh_login'] !='em_nsv' && !em_booking_blocked() ) // Админ агентства или агент
 	{
 		?>
 		<div style="font-size:14px;">
@@ -490,6 +496,14 @@ if( $stat=="2" || !$stat   )
 		
 		
 		
+		</div>
+		<?
+	}
+	elseif($_SESSION['sh_login'] != 'admin' &&  $_SESSION['sh_login'] != 'demo_admin' && $_SESSION['sh_login'] !='em_nsv' && em_booking_blocked() )
+	{
+		?>
+		<div style="font-size:14px;">
+			<h2 style="color:red; font-size:16px;">Бронирование квартир для вашей учётной записи отключено. Обратитесь в отдел продаж.</h2>
 		</div>
 		<?
 	}
