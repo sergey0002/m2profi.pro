@@ -59,7 +59,7 @@ $query = mysqli_query($connection,$q);
 if (isset($_GET['del_id'])) { //проверяем, есть ли переменная на удаление
     //$sql = mysqli_query($connection,'DELETE FROM `zapis` WHERE `zapis_id` = '.$_GET['del_id']); //удаляем строку из таблицы
 	
-	if($_SESSION['sh_login']=='admin' || $_SESSION['sh_login']=='op15')
+	if(em_keys_write_access())
 	{
 		$sql = mysqli_query($connection,'UPDATE `zapis` SET `del` = "1" WHERE `zapis_id` = '.$_GET['del_id']); //удаляем строку из таблицы
 		/* Пишем в лог кто удалил когда */
@@ -164,7 +164,7 @@ ksort($apartment_nums);
 <div style="text-align:right; width:100%; padding:20px; padding-left:0; padding-right:0;" class="add_buttons">
 <a href="form_zapis_editor.php" class="btn_2  iframe_r" >Запись </a>
 <?
-if($_SESSION['sh_login']=='admin' || $_SESSION['sh_login']=='op15')
+if(em_keys_write_access())
 {
 ?>
 

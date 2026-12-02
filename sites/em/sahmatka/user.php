@@ -715,7 +715,7 @@ if($_SESSION['agency_id'] == "92" && $_SESSION['sh_login'] != 'admin' && $_SESSI
 	{
 		include('actions/stat_zapis.php');
 	}
-	elseif($_GET['action']=='zapis_editor_keys' &&   $_SESSION['sh_login'] == 'op15') // 
+	elseif($_GET['action']=='zapis_editor_keys' &&   em_keys_write_access()) // 
 	{
 		include('actions/stat_zapis_editor_keys.php');
 	}

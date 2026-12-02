@@ -43,7 +43,7 @@ else{$dkp='<span style="color:red;">да</span>';}
 					 
 					   print '<a href="iframe_router.php?ctr=zapiskeys&act=card&id='.$result['zapis_id'].'" style="color:#0000ff; font-size: 18px; " class="iframe_rajax ">i</a>&nbsp;&nbsp;';
 					  
-					if($_SESSION['sh_login']=='admin' || $_SESSION['sh_login']=='op15')
+					if(em_keys_write_access())
 					{
 						 print '<a href="iframe_router.php?ctr=zapiskeys&act=edit&id='.$result['zapis_id'].'" style="color:green; " class="iframe_rajax table-edit"></a>&nbsp;&nbsp;';	
 						// print '<a href="user.php?action=zapis&del_id='.$result['zapis_id'].'" style="color:red; font-size: 18px; " onclick="return confirm(\'Вы действительно хотите удалить запись.\');">X</a> ';	

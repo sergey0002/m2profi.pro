@@ -1,4 +1,18 @@
 (function () {
+    // Версия берётся из ?v=... самого скрипта — чтобы CSS виджета
+    // сбрасывался в кэше одновременно с JS (достаточно поднять версию в вызове).
+    var SCRIPT_VER = (function () {
+        var s = document.currentScript;
+        if (!s) {
+            var all = document.getElementsByTagName('script');
+            for (var i = all.length - 1; i >= 0; i--) {
+                if (/wiget_home2\.js/.test(all[i].src)) { s = all[i]; break; }
+            }
+        }
+        var m = s && s.src ? s.src.match(/[?&]v=([^&]+)/) : null;
+        return m ? m[1] : '';
+    })();
+
     var wrgsv = {
         idBox: 'wrgsv',
         url_widget: 'https://em.m2profi.pro/sahmatka/display_home_public2.php  ',
@@ -45,7 +59,7 @@
 
 					const style = document.createElement('link');
                     style.rel = 'stylesheet';
-                    style.href = 'https://em.m2profi.pro/wiget_home2.css';
+                    style.href = 'https://em.m2profi.pro/wiget_home2.css' + (SCRIPT_VER ? '?v=' + SCRIPT_VER : '');
                     shadow.appendChild(style);
 					
 					

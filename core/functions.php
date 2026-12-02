@@ -57,6 +57,33 @@ if (!function_exists('check_access')) {
 	}
 }
 
+if (!function_exists('em_keys_write_access')) {
+	/**
+	 * Доступ к разделу «Запись на выдачу ключей»: запись, правка, удаление.
+	 * admin — всегда; остальные — по логину (keys_write_logins) или id (keys_write_ids).
+	 */
+	function em_keys_write_access($login = null, $id = null)
+	{
+		if ($login === null) {
+			$login = isset($_SESSION['sh_login']) ? (string) $_SESSION['sh_login'] : '';
+		}
+		if ($id === null) {
+			$id = isset($_SESSION['sh_id']) ? (int) $_SESSION['sh_id'] : 0;
+		}
+		if (check_access('admin', $login)) {
+			return true;
+		}
+		$logins = !empty($GLOBALS['config']['keys_write_logins']) && is_array($GLOBALS['config']['keys_write_logins'])
+			? $GLOBALS['config']['keys_write_logins'] : array('op15');
+		$ids = !empty($GLOBALS['config']['keys_write_ids']) && is_array($GLOBALS['config']['keys_write_ids'])
+			? $GLOBALS['config']['keys_write_ids'] : array(1344);
+		if (in_array($login, $logins, true)) {
+			return true;
+		}
+		return $id > 0 && in_array($id, $ids, true);
+	}
+}
+
 # Склонение числительных
 // $titles = array('Сидит %d котик', 'Сидят %d котика', 'Сидит %d котиков');
 function declOfNum($number, $titles)

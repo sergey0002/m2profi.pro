@@ -846,7 +846,7 @@ class ctr__zapiskeys extends ctr__
 		?>
 		<a href="/sahmatka/ajax_router.php?ctr=zapiskeys&act=archive">Скачать архив</a>
 		<div style="text-align:right; width:100%; padding:20px 0;">
-			<?php if (check_access('admin') || $_SESSION['sh_login'] == 'op15'): ?>
+			<?php if (em_keys_write_access()): ?>
 			<a href="<?= $r->acturl('zapiskeys', 'backendform', 'iframe_router.php') ?>"
 			   class="btn_2 iframe_r">Добавить запись</a>
 			<?php endif; ?>
@@ -1126,7 +1126,7 @@ $( "#filtrform input,#filtrform select" ).change(function() {
 
 	function _zapis_add_check_access()
 	{
-		if (!check_access('admin') && $_SESSION['sh_login'] != 'op15') {
+		if (!em_keys_write_access()) {
 			die('Ошибка доступа');
 		}
 	}
