@@ -97,9 +97,19 @@ class ctr__zapisx2 extends ctr__
 	}
 
 
+	# Проверка доступа к редактору расписания выдачи ключей
+	function _schedule_check_access()
+	{
+		if (!em_keys_schedule_access()) {
+			die('Ошибка доступа');
+		}
+	}
+
+
 	# Удаление  
 	function act__del()
 	{
+		$this->_schedule_check_access();
 		global $mysql;
 		$id = $_GET['id'];
 		if($id)
@@ -115,6 +125,7 @@ class ctr__zapisx2 extends ctr__
 	# Скрыть
 	function act__s_daygroup()
 	{
+		$this->_schedule_check_access();
 		global $mysql;
 		$id = $_GET['id'];
 		if($id)
@@ -129,6 +140,7 @@ class ctr__zapisx2 extends ctr__
 	# Показать
 	function act__h_daygroup()
 	{
+		$this->_schedule_check_access();
 		global $mysql;
 		$id = $_GET['id'];
 		if($id)
@@ -752,6 +764,7 @@ $_GET['date'] = '29.07.2025';
  
 	function act__index()
 	{
+		$this->_schedule_check_access();
 		global $t;
 		$t['h1']='Редактор графика';
 		$this->get_graficx(false,false,false,1); // 
@@ -1042,6 +1055,7 @@ $_GET['date'] = '29.07.2025';
 	# РЕДАКТИРОВАНИЕ ДОБАВЛЕНИЕ ГРУППЫ ОБЕКТОВ В ДНЕ
 	function act__edit_daygroup()
 	{
+		$this->_schedule_check_access();
 		global $filed;
 		global $mysql;
 		
@@ -2094,6 +2108,7 @@ $_GET['date'] = '29.07.2025';
 	 
 	function act__zapisformx()
 	{
+		$this->_schedule_check_access();
 		global $mysql;
 		global $r;
 		
@@ -2237,6 +2252,7 @@ $_GET['date'] = '29.07.2025';
 	 
 	 function act__bedit()
 	 {
+		 $this->_schedule_check_access();
 		 global $filed;
 		 
 		 ?>

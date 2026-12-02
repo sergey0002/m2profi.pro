@@ -128,6 +128,9 @@ class ctr__zapiskeys extends ctr__
 
 	function act__edit()
 	{
+		if (!em_keys_write_access()) {
+			die('Ошибка доступа');
+		}
 		global $filed;
 		global $mysql;
 		global $r;
@@ -764,6 +767,9 @@ class ctr__zapiskeys extends ctr__
 	# Удаление записи (пометка)
 	function act__del()
 	{
+		if (!em_keys_write_access()) {
+			die('Ошибка доступа');
+		}
 		global $mysql;
 		$id = $_GET['id'];
 		if($id)
@@ -846,7 +852,7 @@ class ctr__zapiskeys extends ctr__
 		?>
 		<a href="/sahmatka/ajax_router.php?ctr=zapiskeys&act=archive">Скачать архив</a>
 		<div style="text-align:right; width:100%; padding:20px 0;">
-			<?php if (em_keys_write_access()): ?>
+			<?php if (em_keys_add_access()): ?>
 			<a href="<?= $r->acturl('zapiskeys', 'backendform', 'iframe_router.php') ?>"
 			   class="btn_2 iframe_r">Добавить запись</a>
 			<?php endif; ?>
@@ -1126,7 +1132,7 @@ $( "#filtrform input,#filtrform select" ).change(function() {
 
 	function _zapis_add_check_access()
 	{
-		if (!em_keys_write_access()) {
+		if (!em_keys_add_access()) {
 			die('Ошибка доступа');
 		}
 	}

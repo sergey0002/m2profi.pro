@@ -57,12 +57,17 @@ if (!function_exists('check_access')) {
 	}
 }
 
-if (!function_exists('em_keys_write_access')) {
+if (!function_exists('em_keys_access')) {
 	/**
-	 * Доступ к разделу «Запись на выдачу ключей»: запись, правка, удаление.
-	 * admin — всегда; остальные — по логину (keys_write_logins) или id (keys_write_ids).
+	 * Права на раздел «Запись на выдачу ключей».
+	 * $perm:
+	 *   write    — правка/удаление записей;
+	 *   add      — добавление записей;
+	 *   schedule — редактор расписания (ctr=zapisx2 / zapis_editor_keys).
+	 * admin — всегда. Остальные — по логину или id из
+	 * $GLOBALS['config']['keys_{perm}_logins'] / ['keys_{perm}_ids'].
 	 */
-	function em_keys_write_access($login = null, $id = null)
+	function em_keys_access($perm, $login = null, $id = null)
 	{
 		if ($login === null) {
 			$login = isset($_SESSION['sh_login']) ? (string) $_SESSION['sh_login'] : '';
@@ -73,14 +78,46 @@ if (!function_exists('em_keys_write_access')) {
 		if (check_access('admin', $login)) {
 			return true;
 		}
-		$logins = !empty($GLOBALS['config']['keys_write_logins']) && is_array($GLOBALS['config']['keys_write_logins'])
-			? $GLOBALS['config']['keys_write_logins'] : array('op15');
-		$ids = !empty($GLOBALS['config']['keys_write_ids']) && is_array($GLOBALS['config']['keys_write_ids'])
-			? $GLOBALS['config']['keys_write_ids'] : array(1344);
+		$defaults = array(
+			'write'    => array('logins' => array('op15'), 'ids' => array(1344)),
+			'add'      => array('logins' => array('op15'), 'ids' => array()),
+			'schedule' => array('logins' => array('op15'), 'ids' => array()),
+		);
+		$default = isset($defaults[$perm]) ? $defaults[$perm] : $defaults['write'];
+
+		$logins = !empty($GLOBALS['config']['keys_' . $perm . '_logins']) && is_array($GLOBALS['config']['keys_' . $perm . '_logins'])
+			? $GLOBALS['config']['keys_' . $perm . '_logins'] : $default['logins'];
+		$ids = !empty($GLOBALS['config']['keys_' . $perm . '_ids']) && is_array($GLOBALS['config']['keys_' . $perm . '_ids'])
+			? $GLOBALS['config']['keys_' . $perm . '_ids'] : $default['ids'];
+
 		if (in_array($login, $logins, true)) {
 			return true;
 		}
 		return $id > 0 && in_array($id, $ids, true);
+	}
+}
+
+if (!function_exists('em_keys_write_access')) {
+	/** Правка/удаление записей на выдачу ключей. */
+	function em_keys_write_access($login = null, $id = null)
+	{
+		return em_keys_access('write', $login, $id);
+	}
+}
+
+if (!function_exists('em_keys_add_access')) {
+	/** Добавление записей на выдачу ключей. */
+	function em_keys_add_access($login = null, $id = null)
+	{
+		return em_keys_access('add', $login, $id);
+	}
+}
+
+if (!function_exists('em_keys_schedule_access')) {
+	/** Редактор расписания выдачи ключей. */
+	function em_keys_schedule_access($login = null, $id = null)
+	{
+		return em_keys_access('schedule', $login, $id);
 	}
 }
 

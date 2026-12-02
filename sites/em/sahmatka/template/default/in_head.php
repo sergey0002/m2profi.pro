@@ -294,7 +294,7 @@
 					<ul class="sidenav-submenu <? if($statm){?>active<?} ?>" <? if($statm){?>style="display: block;"<?}	?>>
 					<li><a href="ctrind.php?ctr=zapiskeys">Запись на выдачу</a></li>
 					<?			
-					if( em_keys_write_access()   ||   $_SESSION['sh_login'] == 'demo_admin' )
+					if( em_keys_schedule_access()   ||   $_SESSION['sh_login'] == 'demo_admin' )
 					{ 
 					//user.php?action=zapis_editor_keys
 					?>

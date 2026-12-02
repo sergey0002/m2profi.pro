@@ -162,12 +162,11 @@ ksort($apartment_nums);
 			<div class="page-header__title">Выдача ключей</span></div>
 		</div>
 <div style="text-align:right; width:100%; padding:20px; padding-left:0; padding-right:0;" class="add_buttons">
-<a href="form_zapis_editor.php" class="btn_2  iframe_r" >Запись </a>
 <?
-if(em_keys_write_access())
+if(em_keys_add_access())
 {
 ?>
-
+<a href="form_zapis_editor.php" class="btn_2  iframe_r" >Запись </a>
 <?
 }
 ?>
