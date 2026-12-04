@@ -80,7 +80,7 @@ if (!function_exists('em_keys_access')) {
 		}
 		$defaults = array(
 			'write'    => array('logins' => array('op15'), 'ids' => array()),
-			'add'      => array('logins' => array('op15'), 'ids' => array()),
+			'add'      => array('logins' => array('*'), 'ids' => array()),
 			'schedule' => array('logins' => array('op15'), 'ids' => array()),
 		);
 		$default = isset($defaults[$perm]) ? $defaults[$perm] : $defaults['write'];
@@ -90,6 +90,9 @@ if (!function_exists('em_keys_access')) {
 		$ids = !empty($GLOBALS['config']['keys_' . $perm . '_ids']) && is_array($GLOBALS['config']['keys_' . $perm . '_ids'])
 			? $GLOBALS['config']['keys_' . $perm . '_ids'] : $default['ids'];
 
+		if ($login !== '' && in_array('*', $logins, true)) {
+			return true;
+		}
 		if (in_array($login, $logins, true)) {
 			return true;
 		}

@@ -2108,7 +2108,6 @@ $_GET['date'] = '29.07.2025';
 	 
 	function act__zapisformx()
 	{
-		$this->_schedule_check_access();
 		global $mysql;
 		global $r;
 		
@@ -2252,7 +2251,6 @@ $_GET['date'] = '29.07.2025';
 	 
 	 function act__bedit()
 	 {
-		 $this->_schedule_check_access();
 		 global $filed;
 		 
 		 ?>
