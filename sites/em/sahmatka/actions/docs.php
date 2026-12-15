@@ -192,7 +192,7 @@ else{ $com_st = 'helink helink-a'; $ncom_st = 'helink helink-a';  }
                 <div class="stat-docs-item" style="width:100%; align-items:flex-start;">
                     <div class="stat-docs-item__icon"><img src="template/default/images/doc.png" alt=""></div>
                     <a class="stat-docs-item__title iframe_r" href="https://em-nsk.ru/sahmatka2/reglament.php?q=https://em.m2profi.pro/oferta/oferta_dop_uslugi.docx?x=20261215">
-                        Договор-оферта <br>возмездного оказания <br>дополнительных услуг <br>(публичная оферта)
+                        Договор-оферта возмездного оказания <br>дополнительных услуг (публичная оферта)
                     </a>
                 </div>
                 <div class="stat-docs-item" style="display:none; width:auto; min-width: 250px;">
