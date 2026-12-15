@@ -180,16 +180,14 @@ else{ $com_st = 'helink helink-a'; $ncom_st = 'helink helink-a';  }
 
         <!-- Публичные оферты -->
         <div class="row" style="margin: 15px; border-bottom: 1px solid #EEE; margin-bottom: 30px;">
-            <div class="col-md-6" style="padding-left: 0;">
-                <div class="stat-docs-item" style="float:left; width:auto; min-width: 250px;">
+            <div class="stat-docs-row">
+                <div class="stat-docs-item" style="align-items:flex-start;">
                     <div class="stat-docs-item__icon"><img src="template/default/images/doc.png" alt=""></div>
                     <a class="stat-docs-item__title iframe_r" href="https://em-nsk.ru/sahmatka2/reglament.php?q=https://em.m2profi.pro/oferta/stalker.docx?x=773766">
                         Субагентский договор <br> OOO "Сталкер"  (публичная  оферта)
                     </a>
                 </div>
-            </div>
-            <div class="col-md-6" style="padding-left: 0;">
-                <div class="stat-docs-item" style="float:left; width:auto; min-width: 250px;">
+                <div class="stat-docs-item" style="align-items:flex-start;">
                     <div class="stat-docs-item__icon"><img src="template/default/images/doc.png" alt=""></div>
                     <a class="stat-docs-item__title iframe_r" href="https://em-nsk.ru/sahmatka2/reglament.php?q=https://em.m2profi.pro/oferta/oferta_dop_uslugi.docx?x=20261215">
                         Договор-оферта <br>возмездного оказания <br>дополнительных услуг <br>(публичная оферта)
