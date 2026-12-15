@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__.'/project.php';
 require_once __DIR__.'/ssh.php';
-function fcRun($action,$target,$dir,$env,$user,$project) {
+function fcRun($action,$target,$dir,$env,$user,$project,$input=[],$confirmKey=null) {
     if($dir['type']==='prod')throw new RuntimeException('FTP-контроль разрешён только для TEST.');
     $repo=$env['REPO_URL'] ?? ''; $host=$env['SSH_HOST'] ?? '';
     if(!preg_match('~^https://github\.com/[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+$~D',$repo))throw new RuntimeException('Проверьте REPO_URL.');
@@ -12,8 +12,8 @@ function fcRun($action,$target,$dir,$env,$user,$project) {
     }
     $q=['action'=>$action,'target'=>$target,'user'=>$user,'path'=>$dir['path'],'repo'=>$repo,'other'=>$other,'ftp_guard'=>!empty($dir['guard']),
         'name'=>trim($env['GIT_COMMIT_NAME'] ?? '') ?: 'fromserver','email'=>trim($env['GIT_COMMIT_EMAIL'] ?? '') ?: 'from@server.ru',
-        'accept_missing'=>($_POST['accept_missing'] ?? '')==='1',
-        'branch'=>$_POST['branch'] ?? '','token'=>$_POST['token'] ?? '','base_oid'=>$_POST['base_oid'] ?? '', 'maintenance'=>($_POST['maintenance'] ?? '')==='1'];
+        'accept_missing'=>in_array($input['accept_missing'] ?? ($_POST['accept_missing'] ?? ''),[true,1,'1'],true),
+        'branch'=>$input['branch'] ?? ($_POST['branch'] ?? ''),'token'=>$input['token'] ?? ($_POST['token'] ?? ''),'base_oid'=>$input['base_oid'] ?? ($_POST['base_oid'] ?? ''), 'maintenance'=>in_array($input['maintenance'] ?? ($_POST['maintenance'] ?? ''),[true,1,'1'],true)];
     if (!is_string($q['branch']) || strlen($q['branch'])>220) throw new Exception('Недопустимая ветка.');
     if ($action==='status') {
         $q['targets']=[['name'=>$target,'path'=>$dir['path'],'guard'=>true]];
@@ -26,9 +26,9 @@ function fcRun($action,$target,$dir,$env,$user,$project) {
         return ['status'=>'ok','state'=>$state,'bound'=>$item['bound'] ?? false,'message'=>!empty($item['bound'])?'Привязано к Git':'Не привязано'];
     }
     if(in_array($action,['sync','deploy'],true)) {
-        $confirmed=$_POST['confirmation'] ?? '';
+        $confirmed=$input['confirmation'] ?? ($_POST['confirmation'] ?? '');
         $scope=implode('\n',[$project,$target,$user,$action,$q['branch']]);
-        $key=$_SESSION['fc_confirmation_key'] ?? ($_SESSION['fc_confirmation_key']=bin2hex(random_bytes(32)));
+        $key=$confirmKey!==null?$confirmKey:($_SESSION['fc_confirmation_key'] ?? ($_SESSION['fc_confirmation_key']=bin2hex(random_bytes(32))));
         $sign=static function($raw)use($scope,$key){return hash_hmac('sha256',$scope."\n".$raw,$key);};
         if($confirmed!=='') {
             if(!is_string($confirmed) || !preg_match('/^([a-f0-9]{64})\.([a-f0-9]{64})$/D',$confirmed,$m) || !hash_equals($sign($m[1]),$m[2]))throw new RuntimeException('Подтверждение недействительно. Запустите предпросмотр заново.');
@@ -129,4 +129,15 @@ function fcInspectResponse($q,$raw) {
         if(isset($row['reason']))$row['state']='unavailable';$rows[]=$row;
     }
     return ['status'=>'ok','targets'=>$rows];
+}
+
+// Ordinary targets still use the existing fetch/checkout/reset scenario, without sync or push.
+function standardDeploy($env,$dir,$user,$branch){
+    $args=[$dir['path'],$branch,$user,implode(',',fcList($env['ALLOWED_USERS'] ?? '')),$dir['type']==='prod'?'1':'0',implode(',',fcList($env['PROD_ALLOWED_USERS'] ?? ''))];
+    $body=@file_get_contents(dirname(__DIR__).'/deploy_remote.sh');if(!$body)throw new RuntimeException('Нет deploy_remote.sh.');
+    $script='set -- '.implode(' ',array_map('bashLiteral',$args))."\ngit check-ref-format --branch \"\$2\" >/dev/null || exit 2\n".$body."\n";
+    [$rc,$log]=projectSsh($env,$script,'terminal');
+    file_put_contents(dirname(__DIR__).'/lastlog.log',$log,LOCK_EX);
+    if($rc!==0)throw new RuntimeException('SSH/Git завершился с ошибкой. Код: '.$rc);
+    return ['status'=>'ok','message'=>'Деплой завершён'];
 }

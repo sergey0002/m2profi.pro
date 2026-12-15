@@ -56,13 +56,3 @@ if ($action === 'get_log') {
     echo opsReply($result);
 } catch(Throwable $e){echo opsReply(['status'=>'error','message'=>$e->getMessage()]);}
 
-// Ordinary targets still use the existing fetch/checkout/reset scenario, without sync or push.
-function standardDeploy($env,$dir,$user,$branch){
-    $args=[$dir['path'],$branch,$user,implode(',',fcList($env['ALLOWED_USERS'] ?? '')),$dir['type']==='prod'?'1':'0',implode(',',fcList($env['PROD_ALLOWED_USERS'] ?? ''))];
-    $body=@file_get_contents(__DIR__.'/deploy_remote.sh');if(!$body)throw new RuntimeException('Нет deploy_remote.sh.');
-    $script='set -- '.implode(' ',array_map('bashLiteral',$args))."\ngit check-ref-format --branch \"\$2\" >/dev/null || exit 2\n".$body."\n";
-    [$rc,$log]=projectSsh($env,$script,'terminal');
-    file_put_contents(__DIR__.'/lastlog.log',$log,LOCK_EX);
-    if($rc!==0)throw new RuntimeException('SSH/Git завершился с ошибкой. Код: '.$rc);
-    return ['status'=>'ok','message'=>'Деплой завершён'];
-}

@@ -51,8 +51,12 @@ function opsWrite($action,$status,$more=[]) {
     if ($failed || $writing) return;
     $writing=true;
     try {
-    $base=['time'=>gmdate('Y-m-d\TH:i:s\Z'),'id'=>$GLOBALS['ops_id'],'user'=>$_SESSION['user'] ?? 'guest','action'=>$action,'status'=>$status];
-    foreach (['project','target','branch'] as $k) if (isset($_POST[$k])) $base[$k]=$_POST[$k];
+    $base=['time'=>gmdate('Y-m-d\TH:i:s\Z'),'id'=>$GLOBALS['ops_id'],'user'=>$GLOBALS['ops_user'] ?? ($_SESSION['user'] ?? 'guest'),'action'=>$action,'status'=>$status];
+    if (!empty($GLOBALS['ops_agent'])) $base['agent']=$GLOBALS['ops_agent'];
+    foreach (['project','target','branch'] as $k) {
+        if (isset($GLOBALS['ops_context'][$k])) $base[$k]=$GLOBALS['ops_context'][$k];
+        elseif (isset($_POST[$k])) $base[$k]=$_POST[$k];
+    }
     $row=[]; foreach (array_merge($base,$more) as $k=>$v) $row[$k]=opsText($v,$k==='reason'?500:180);
     $line=json_encode($row,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_INVALID_UTF8_SUBSTITUTE)."\n";
     if (!opsAppend($line)) {

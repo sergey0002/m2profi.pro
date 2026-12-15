@@ -197,3 +197,6 @@ node_modules
 sites/dep/.env
 sites/dep/projects/*.env
 !sites/dep/projects/*.env.example
+sites/dep/agents/*.env
+!sites/dep/agents/*.example
+sites/dep/agent-cli/dep-agent.env
