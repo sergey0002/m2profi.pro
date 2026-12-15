@@ -1,6 +1,10 @@
 <?
  
 
+require_once __DIR__ . '/../inc/from_site.php';
+$em_from_host = em_from_site_host();
+$GLOBALS['em_from_host'] = $em_from_host;
+
 # ВЫХОД
 if (isset($_GET['exit'])) 
 { 
@@ -163,7 +167,7 @@ if( !$_SESSION['sh_login'] )
 	<div class="row">
 		<div class="col login-modal-col-main">
 			<div class="login-modal-main">
-				<a href="https://em-nsk.ru/" class="login-modal__linkback">Вернуться на сайт</a>
+				<a href="https://<?=$em_from_host?>/" class="login-modal__linkback">Вернуться на сайт</a>
 				
 				<div style="background: #FFF; padding: 30px;   position:relative; margin:5vh 0 0;">
 					<div class="login-modal-form__title" style="font-size: 18px;">Агентствам недвижимости</div>

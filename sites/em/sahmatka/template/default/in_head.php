@@ -27,13 +27,13 @@
 	<div class="sidenav__close"></div>
 	<div class="sidenav-wrap">
 	
-		<a href="http://em-nsk.ru" class="sidenav__backlink">Вернуться на сайт</a>
+		<a href="http://<?=$em_from_host ?? 'em-nsk.ru'?>" class="sidenav__backlink">Вернуться на сайт</a>
 		<?
 		
 		//fw_check_access(1,2);
 		?>
 		<div class="sidenav-nav">
-			<a href="http://em-nsk.ru" class="sidenav__backlink sidenav__backlink_mob">Вернуться на сайт</a>
+			<a href="http://<?=$em_from_host ?? 'em-nsk.ru'?>" class="sidenav__backlink sidenav__backlink_mob">Вернуться на сайт</a>
 			<div style="font-size:7px;"><?= htmlspecialchars($_SERVER['SERVER_ADDR'] ?? '', ENT_QUOTES, 'UTF-8') ?></div>
 			<ul class="sidenav-menu">
 				<li><a href="user.php?action=objects" class="active"><i><img src="template/default/images/menu-icon-1.svg" alt=""></i>Квартиры</a></li>
