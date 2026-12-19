@@ -137,18 +137,25 @@ async function readGeometry(page) {
     }
     const wr = r(wrap);
     const boxes = {};
+    const anchors = {};
     const labels = root.querySelectorAll('.gw-labels-overlay .gw-label');
     for (let i = 0; i < labels.length; i++) {
       const el = labels[i];
+      const id = String(el.dataset.objectId);
       const box = el.querySelector('.gw-label__box');
-      boxes[String(el.dataset.objectId)] = box ? r(box) : null;
+      boxes[id] = box ? r(box) : null;
+      anchors[id] = {
+        x: wr.left + (parseFloat(el.style.left) || 0),
+        y: wr.top + (parseFloat(el.style.top) || 0)
+      };
     }
     return {
       host: r(host),
       wrap: wr,
       vp: { clientWidth: vp.clientWidth, clientHeight: vp.clientHeight, rect: r(vp) },
       img: r(img),
-      boxes: boxes
+      boxes: boxes,
+      anchors: anchors
     };
   });
 }
@@ -176,6 +183,15 @@ async function testMain(page, baseUrl) {
   assert(g.vp.clientHeight === 380, 'expected viewport 380, got ' + g.vp.clientHeight);
   near(g.host.height, 380, 1, 'host height');
 
+  // Pan map down to the top edge: label 902 near the upper edge stays inside the viewport.
+  await dragMap(page, 400, 40, 400, 360);
+  g = await readGeometry(page);
+  near(g.img.top - g.wrap.top, 0, 1.5, 'img top after pan to top edge');
+  const box902 = g.boxes['13'];
+  assert(!!box902, 'label 902 box missing');
+  assert(box902.top >= g.wrap.top - 1, 'label 902 at top edge: top ' + (box902.top - g.wrap.top));
+  assert(box902.bottom <= g.wrap.top + 381, 'label 902 at top edge: bottom ' + (box902.bottom - g.wrap.top));
+
   // Pan map up to the bottom edge: image bottom clamps to the 380px container edge,
   // and labels 915/916 remain fully inside the viewport.
   await dragMap(page, 400, 340, 400, 20);
@@ -184,13 +200,16 @@ async function testMain(page, baseUrl) {
   boxInsideViewport(g.boxes['4'], g.wrap, 380, 'label 915 at bottom edge');
   boxInsideViewport(g.boxes['3'], g.wrap, 380, 'label 916 at bottom edge');
 
-  // Pan back down to the top edge: the top of the image is reachable too.
-  await dragMap(page, 400, 40, 400, 360);
-  g = await readGeometry(page);
-  near(g.img.top - g.wrap.top, 0, 1.5, 'img top after pan to top edge');
+  // Offscreen anchor (902 is far above the viewport now): its chip must not stick to an edge.
+  const offBox = g.boxes['13'];
+  const offAnchor = g.anchors['13'];
+  assert(offBox.top < g.wrap.top - 20, 'offscreen label 902 should stay above viewport, top ' + (offBox.top - g.wrap.top));
+  near(offBox.left + offBox.width / 2, offAnchor.x, 1.5, 'offscreen label 902 chip center X');
   console.log('PASS viewport/host height 380 and top/bottom edges reachable in 380px container');
+  console.log('PASS idle labels clamp inside top/bottom edges and offscreen anchors stay unclamped');
 
-  // Zoom out to minScale: the whole image fits inside the container.
+  // Zoom out to minScale: the whole image fits inside the container and all labels
+  // stay within horizontal viewport bounds.
   await page.mouse.move(400, 190);
   for (let i = 0; i < 30; i++) await page.mouse.wheel(0, 120);
   await page.waitForTimeout(120);
@@ -199,7 +218,14 @@ async function testMain(page, baseUrl) {
   assert(g.img.bottom <= g.wrap.top + 380 + 0.5, 'min zoom img bottom ' + g.img.bottom);
   assert(g.img.left >= g.wrap.left - 0.5, 'min zoom img left ' + g.img.left);
   assert(g.img.right <= g.wrap.left + 1188 + 0.5, 'min zoom img right ' + g.img.right);
+  Object.keys(g.boxes).forEach((id) => {
+    const b = g.boxes[id];
+    assert(!!b, 'label ' + id + ' box missing at min zoom');
+    assert(b.left >= g.wrap.left - 1, 'min zoom label ' + id + ' left ' + b.left);
+    assert(b.right <= g.wrap.left + 1188 + 1, 'min zoom label ' + id + ' right ' + b.right);
+  });
   console.log('PASS min-zoom image fits container');
+  console.log('PASS all labels stay inside horizontal bounds at min zoom');
 
   // Runtime container resize must be observed (380 -> 300).
   await page.evaluate(() => { document.querySelector('#wrap').style.height = '300px'; });

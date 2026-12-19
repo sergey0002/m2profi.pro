@@ -1406,6 +1406,7 @@
     var cardSkin = this._isCardSkin();
     var boxDx = cardSkin ? 0 : dx;
     var boxDy = cardSkin ? 0 : dy;
+    var pointerBoxDy = boxDy;
 
     if (!cardSkin && el.classList.contains('is-below')) {
       // низ заголовка на якоре; тело раскрывается вниз (хвостик скрыт)
@@ -1419,10 +1420,41 @@
       box.style.top = 'auto';
       box.style.bottom = '0';
       box.style.transform = 'translate(calc(-50% + ' + boxDx + 'px), ' + (-boxDy - (LABEL_POINTER_H - LABEL_POINTER_OVERLAP)) + 'px)';
-      if (pointer) pointer.style.transform = 'translate(-50%, ' + (-boxDy) + 'px)';
+      if (pointer) pointer.style.transform = 'translate(-50%, ' + (-pointerBoxDy) + 'px)';
     }
 
     if (cardSkin) this._applyCardBesidePlacement(el);
+
+    // Idle-чип у края viewport сдвигаем внутрь; якорь (pointer) остаётся на месте.
+    if (!el.classList.contains('is-expanded')) {
+      var anchorX = this._tx + ax * S;
+      var anchorY = this._ty + ay * S;
+      var vw = viewport.clientWidth || 0;
+      var vh = viewport.clientHeight || 0;
+      if (anchorX >= 0 && anchorX <= vw && anchorY >= 0 && anchorY <= vh) {
+        var bw = box.offsetWidth || 0;
+        var bh = box.offsetHeight || 0;
+        if (bw > 0 && bh > 0) {
+          var margin = 4;
+          var clampDx = boxDx;
+          var clampDy = boxDy;
+          var left = anchorX + clampDx - bw / 2;
+          var right = anchorX + clampDx + bw / 2;
+          if (right > vw - margin) clampDx -= right - (vw - margin);
+          left = anchorX + clampDx - bw / 2;
+          if (left < margin) clampDx += margin - left;
+
+          var lift = LABEL_POINTER_H - LABEL_POINTER_OVERLAP;
+          var bottom = anchorY - clampDy - lift;
+          var top = bottom - bh;
+          if (top < margin) clampDy -= margin - top;
+          bottom = anchorY - clampDy - lift;
+          if (bottom > vh - margin) clampDy += bottom - (vh - margin);
+
+          box.style.transform = 'translate(calc(-50% + ' + clampDx + 'px), ' + (-clampDy - lift) + 'px)';
+        }
+      }
+    }
   };
 
   GenplanWidgetInstance.prototype._chipMetrics = function (el) {
