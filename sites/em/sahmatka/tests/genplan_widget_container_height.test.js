@@ -51,6 +51,12 @@ function fixtureHtml(kind) {
   } else if (kind === 'nested') {
     wrapCss = '.outer { width: 1188px; height: 380px; overflow: hidden; } .inner { width: 1188px; height: 320px; overflow: hidden; }';
     wrapHtml = '<div class="outer" id="wrap"><div class="inner" id="inner"><div id="genplan"></div></div></div>';
+  } else if (kind === 'padded') {
+    wrapCss = '.padded { box-sizing: border-box; width: 1188px; height: 380px; padding-bottom: 20px; border-bottom: 10px solid #000; overflow: hidden; }';
+    wrapHtml = '<div class="padded" id="wrap"><div id="genplan"></div></div>';
+  } else if (kind === 'hostclip') {
+    wrapCss = '.hostclip { width: 600px; height: 380px; overflow: hidden; }';
+    wrapHtml = '<div id="wrap"><div id="genplan" class="hostclip"></div></div>';
   } else {
     throw new Error('unknown fixture: ' + kind);
   }
@@ -91,7 +97,8 @@ function startServer() {
         res.end('');
         return;
       }
-      if (u.pathname === '/main.html' || u.pathname === '/auto.html' || u.pathname === '/nested.html') {
+      if (u.pathname === '/main.html' || u.pathname === '/auto.html' || u.pathname === '/nested.html' ||
+          u.pathname === '/padded.html' || u.pathname === '/hostclip.html') {
         const kind = u.pathname.slice(1, -'.html'.length);
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
         res.end(fixtureHtml(kind));
@@ -237,7 +244,24 @@ async function testMain(page, baseUrl) {
   }, null, { timeout: 3000 });
   g = await readGeometry(page);
   assert(g.vp.clientHeight === 300, 'expected viewport 300 after resize, got ' + g.vp.clientHeight);
-  console.log('PASS ResizeObserver recalculates viewport 380 -> 300');
+  near(g.img.height, 300, 1, 'image height after resize to 300 (scale recalculated)');
+  assert(g.img.top >= g.wrap.top - 0.5, 'resize img top ' + (g.img.top - g.wrap.top));
+  assert(g.img.bottom <= g.wrap.top + 300 + 0.5, 'resize img bottom ' + (g.img.bottom - g.wrap.top));
+  Object.keys(g.boxes).forEach((id) => {
+    const a = g.anchors[id];
+    const b = g.boxes[id];
+    const anchorY = a.y - g.wrap.top;
+    if (anchorXInside(a.x, g.wrap, 1188) && anchorY >= 0 && anchorY <= 300) {
+      assert(!!b, 'label ' + id + ' box missing after resize');
+      assert(b.top >= g.wrap.top - 1, 'resize label ' + id + ' top ' + (b.top - g.wrap.top));
+      assert(b.bottom <= g.wrap.top + 301, 'resize label ' + id + ' bottom ' + (b.bottom - g.wrap.top));
+    }
+  });
+  console.log('PASS ResizeObserver recalculates viewport, scale, clamp and labels 380 -> 300');
+}
+
+function anchorXInside(x, wrap, vw) {
+  return x >= wrap.left && x <= wrap.left + vw;
 }
 
 async function testAutoHeight(page, baseUrl) {
@@ -256,6 +280,22 @@ async function testNested(page, baseUrl) {
   console.log('PASS nested clippers pick min height 320');
 }
 
+async function testPadded(page, baseUrl) {
+  await page.goto(baseUrl + '/padded.html');
+  await waitReady(page);
+  const g = await readGeometry(page);
+  assert(g.vp.clientHeight === 350, 'padding-bottom/border-bottom clipper expected viewport 350, got ' + g.vp.clientHeight);
+  console.log('PASS clipper padding-bottom and border-bottom accounted (380 - 20 - 10 = 350)');
+}
+
+async function testHostClip(page, baseUrl) {
+  await page.goto(baseUrl + '/hostclip.html');
+  await waitReady(page);
+  const g = await readGeometry(page);
+  assert(g.vp.clientHeight === 380, 'host overflow clipping expected viewport 380, got ' + g.vp.clientHeight);
+  console.log('PASS host element clipping fits viewport to 380');
+}
+
 (async () => {
   const { server, port } = await startServer();
   const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || '/usr/local/bin/chromium';
@@ -269,6 +309,8 @@ async function testNested(page, baseUrl) {
     await testMain(page, baseUrl);
     await testAutoHeight(page, baseUrl);
     await testNested(page, baseUrl);
+    await testHostClip(page, baseUrl);
+    await testPadded(page, baseUrl);
     console.log('ALL PASS');
   } catch (err) {
     console.error('FAIL: ' + (err && err.message ? err.message : err));

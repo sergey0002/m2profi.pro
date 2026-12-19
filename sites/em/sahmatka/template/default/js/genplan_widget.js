@@ -148,13 +148,13 @@
     return n;
   }
 
-  /** Предки host (до body/html, ближайший → дальний) с overflow != visible. */
+  /** host и его предки (до body/html, ближайший → дальний) с overflow != visible. */
   function collectHeightClippers(host) {
     var clippers = [];
     if (!host) return clippers;
     var body = document.body;
     var html = document.documentElement;
-    var el = host.parentElement;
+    var el = host;
     while (el && el !== body && el !== html) {
       var cs = null;
       try { cs = window.getComputedStyle(el); } catch (e) { cs = null; }
@@ -181,10 +181,13 @@
       if (!el || typeof el.getBoundingClientRect !== 'function') continue;
       var rect = el.getBoundingClientRect();
       var borderBottom = 0;
+      var paddingBottom = 0;
       try {
-        borderBottom = parseFloat(window.getComputedStyle(el).borderBottomWidth) || 0;
-      } catch (e) { borderBottom = 0; }
-      var avail = rect.bottom - borderBottom - hostRect.top;
+        var cs = window.getComputedStyle(el);
+        borderBottom = parseFloat(cs.borderBottomWidth) || 0;
+        paddingBottom = parseFloat(cs.paddingBottom) || 0;
+      } catch (e) { /* ignore */ }
+      var avail = rect.bottom - borderBottom - paddingBottom - hostRect.top;
       if (avail > 0) {
         found = true;
         if (avail < minH) minH = avail;
