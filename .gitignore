@@ -194,6 +194,7 @@ orderlogx.csv
 node_modules
 
 # Deploy panel secrets (sites/dep)
+sites/dep/operations.log.php
 sites/dep/.env
 sites/dep/projects/*.env
 !sites/dep/projects/*.env.example
