@@ -2836,7 +2836,7 @@
 
   global.GenplanWidget = {
     mount: mount,
-    version: '2.5.23',
+    version: '2.5.24',
     labelSkins: { card: 'card', expand: 'expand' },
     defaultLabelSkin: DEFAULT_LABEL_SKIN
   };
