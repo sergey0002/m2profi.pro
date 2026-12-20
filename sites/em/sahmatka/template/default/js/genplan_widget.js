@@ -148,6 +148,55 @@
     return n;
   }
 
+  /** host и его предки (до body/html, ближайший → дальний) с overflow != visible. */
+  function collectHeightClippers(host) {
+    var clippers = [];
+    if (!host) return clippers;
+    var body = document.body;
+    var html = document.documentElement;
+    var el = host;
+    while (el && el !== body && el !== html) {
+      var cs = null;
+      try { cs = window.getComputedStyle(el); } catch (e) { cs = null; }
+      if (cs) {
+        var oy = cs.overflowY;
+        var ov = cs.overflow;
+        if ((oy && oy !== 'visible') || (ov && ov !== 'visible')) clippers.push(el);
+      }
+      el = el.parentElement;
+    }
+    return clippers;
+  }
+
+  /** Доступная высота host с учётом клипперов; при отсутствии ограничений — maxHeight. */
+  function resolveContainerHeight(host, maxHeight, clippers) {
+    var fallback = maxHeight;
+    if (!host) return fallback;
+    var hostRect = host.getBoundingClientRect();
+    var list = clippers || [];
+    var minH = maxHeight;
+    var found = false;
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i];
+      if (!el || typeof el.getBoundingClientRect !== 'function') continue;
+      var rect = el.getBoundingClientRect();
+      var borderBottom = 0;
+      var paddingBottom = 0;
+      try {
+        var cs = window.getComputedStyle(el);
+        borderBottom = parseFloat(cs.borderBottomWidth) || 0;
+        paddingBottom = parseFloat(cs.paddingBottom) || 0;
+      } catch (e) { /* ignore */ }
+      var avail = rect.bottom - borderBottom - paddingBottom - hostRect.top;
+      if (avail > 0) {
+        found = true;
+        if (avail < minH) minH = avail;
+      }
+    }
+    if (!found) return fallback;
+    return Math.max(1, Math.floor(Math.min(fallback, minH)));
+  }
+
   function detectApiBase() {
     if (!SCRIPT_SRC) return '';
     try {
@@ -592,11 +641,17 @@
     this._onResize = this._onResize.bind(this);
     this._onKeyDown = this._onKeyDown.bind(this);
     this._ro = null;
+    this._heightClippers = [];
     this._els = {};
   }
 
+  GenplanWidgetInstance.prototype._availableHeight = function () {
+    return resolveContainerHeight(this.host, this.maxHeight, this._heightClippers || []);
+  };
+
   GenplanWidgetInstance.prototype.mount = function () {
     var self = this;
+    this._heightClippers = collectHeightClippers(this.host);
     this.host.innerHTML = '';
     this.shadow = this.host.attachShadow({ mode: 'open' });
 
@@ -922,9 +977,13 @@
 
     this._bindStageInteractions(stage, viewport, false);
 
+    this._heightClippers = collectHeightClippers(this.host);
     if (typeof ResizeObserver !== 'undefined') {
       this._ro = new ResizeObserver(function () { self._onResize(); });
       this._ro.observe(this.host);
+      for (var hc = 0; hc < this._heightClippers.length; hc++) {
+        try { this._ro.observe(this._heightClippers[hc]); } catch (e) { /* ignore */ }
+      }
     }
     window.addEventListener('resize', this._onResize);
 
@@ -1350,6 +1409,7 @@
     var cardSkin = this._isCardSkin();
     var boxDx = cardSkin ? 0 : dx;
     var boxDy = cardSkin ? 0 : dy;
+    var pointerBoxDy = boxDy;
 
     if (!cardSkin && el.classList.contains('is-below')) {
       // низ заголовка на якоре; тело раскрывается вниз (хвостик скрыт)
@@ -1363,10 +1423,41 @@
       box.style.top = 'auto';
       box.style.bottom = '0';
       box.style.transform = 'translate(calc(-50% + ' + boxDx + 'px), ' + (-boxDy - (LABEL_POINTER_H - LABEL_POINTER_OVERLAP)) + 'px)';
-      if (pointer) pointer.style.transform = 'translate(-50%, ' + (-boxDy) + 'px)';
+      if (pointer) pointer.style.transform = 'translate(-50%, ' + (-pointerBoxDy) + 'px)';
     }
 
     if (cardSkin) this._applyCardBesidePlacement(el);
+
+    // Idle-чип у края viewport сдвигаем внутрь; якорь (pointer) остаётся на месте.
+    if (!el.classList.contains('is-expanded')) {
+      var anchorX = this._tx + ax * S;
+      var anchorY = this._ty + ay * S;
+      var vw = viewport.clientWidth || 0;
+      var vh = viewport.clientHeight || 0;
+      if (anchorX >= 0 && anchorX <= vw && anchorY >= 0 && anchorY <= vh) {
+        var bw = box.offsetWidth || 0;
+        var bh = box.offsetHeight || 0;
+        if (bw > 0 && bh > 0) {
+          var margin = 4;
+          var clampDx = boxDx;
+          var clampDy = boxDy;
+          var left = anchorX + clampDx - bw / 2;
+          var right = anchorX + clampDx + bw / 2;
+          if (right > vw - margin) clampDx -= right - (vw - margin);
+          left = anchorX + clampDx - bw / 2;
+          if (left < margin) clampDx += margin - left;
+
+          var lift = LABEL_POINTER_H - LABEL_POINTER_OVERLAP;
+          var bottom = anchorY - clampDy - lift;
+          var top = bottom - bh;
+          if (top < margin) clampDy -= margin - top;
+          bottom = anchorY - clampDy - lift;
+          if (bottom > vh - margin) clampDy += bottom - (vh - margin);
+
+          box.style.transform = 'translate(calc(-50% + ' + clampDx + 'px), ' + (-clampDy - lift) + 'px)';
+        }
+      }
+    }
   };
 
   GenplanWidgetInstance.prototype._chipMetrics = function (el) {
@@ -2624,13 +2715,14 @@
       this._els.root.style.width = '100%';
     }
     var collapsedMobile = isCoarsePointer() && !this.exploring;
+    var availableH = this._availableHeight();
     var vh;
     if (collapsedMobile) {
       // высота = картинка по ширине, без серых полей сверху/снизу
       var widthFitH = this._imgH * (vw / this._imgW);
-      vh = Math.max(1, Math.min(this.maxHeight, widthFitH));
+      vh = Math.max(1, Math.min(this.maxHeight, widthFitH, availableH));
     } else {
-      vh = Math.max(1, this.maxHeight);
+      vh = Math.max(1, Math.min(this.maxHeight, availableH));
     }
 
     var prevZoom = this._inlineReady && this._minScale > 0
@@ -2747,7 +2839,7 @@
 
   global.GenplanWidget = {
     mount: mount,
-    version: '2.5.23',
+    version: '2.5.24',
     labelSkins: { card: 'card', expand: 'expand' },
     defaultLabelSkin: DEFAULT_LABEL_SKIN
   };
