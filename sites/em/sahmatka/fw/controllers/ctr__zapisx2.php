@@ -739,7 +739,7 @@ $_GET['date'] = '29.07.2025';
 		$y_now = date('Y');
 
 		print '<b>Год:</b> ';
-		for( $y = $y_now - 2; $y <= $y_now; $y++ )
+		for( $y = $y_now - 2; $y <= $y_now + 1; $y++ )
 		{
 			if($y == $ty){$st=' style="font-weight:bold; font-size: 16px;" ';}
 			else{$st='';}
