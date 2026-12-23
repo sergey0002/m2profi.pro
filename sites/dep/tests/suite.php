@@ -18,6 +18,7 @@ $r=api('directory_statuses');assertThat(array_column($r['targets'],'state','name
 api('fc_status',['csrf'=>'invalid'],false);api('fc_status',['target'=>'legacy'],false);assertThat(!api('fc_status')['bound'],'empty target');assertThat(api('fc_branches')['branches']===['test'],'branches');pass('CSRF, target policy, remote refs');
 $html=procCmd(['php','-r',"session_start();\$_SESSION['user']='operator';session_write_close();\$_SERVER['REQUEST_METHOD']='GET';require 'index.php';"],$t.'/panel');
 assertThat(strpos($html,'data-guard="1" value="pilot"')!==false && strpos($html,'data-guard="0" value="legacy"')!==false && strpos($html,'value="live"')===false,'target visibility differs between UI and API');
+assertThat(strpos($html,'name="viewport"')!==false && strpos($html,'class="collapse navbar-collapse" id="mainNav"')!==false && strpos($html,'id="nav_toggle"')!==false,'mobile viewport or navigation toggle missing');
 pass('same project ACL, target names and flags in HTML and API');
 // Password-only Linux panel: require the existing project password via fd 3, never argv/stdin.
 $helper=$t.'/bin/sshpass';file_put_contents($helper, <<<'BASH'

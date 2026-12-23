@@ -59,14 +59,15 @@ if (empty($_SESSION['user'])) {
 
     <head>
         <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Вход - Xuyak2production</title>
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     </head>
 
     <body class="bg-light">
-        <div class="container mt-5">
+        <div class="container py-4">
             <div class="row justify-content-center">
-                <div class="col-md-4">
+                <div class="col-12 col-sm-8 col-md-5 col-lg-4">
                     <div class="card shadow">
                         <div class="card-header bg-primary text-white text-center fs-5">Авторизация</div>
                         <div class="card-body">
@@ -145,6 +146,7 @@ if (empty($_SESSION['fc_csrf'])) $_SESSION['fc_csrf']=bin2hex(random_bytes(24));
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Xuyak2production - <?= htmlspecialchars($currentProject) ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="<?= panelAsset('accet/css/style.css') ?>" rel="stylesheet">
@@ -160,7 +162,10 @@ if (empty($_SESSION['fc_csrf'])) $_SESSION['fc_csrf']=bin2hex(random_bytes(24));
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4 shadow-sm">
         <div class="container">
             <a class="navbar-brand fw-bold" href="#">Система Деплоя</a>
-            <div class="collapse navbar-collapse">
+            <button class="navbar-toggler" type="button" id="nav_toggle" aria-controls="mainNav" aria-expanded="false" aria-label="Открыть меню">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
                 <ul class="navbar-nav me-auto">
                     <?php foreach ($availableProjects as $pName => $pPath): ?>
                         <li class="nav-item">
@@ -171,8 +176,8 @@ if (empty($_SESSION['fc_csrf'])) $_SESSION['fc_csrf']=bin2hex(random_bytes(24));
                         </li>
                     <?php endforeach; ?>
                 </ul>
-                <div class="d-flex text-white align-items-center">
-                    <span class="me-3">Пользователь: <strong><?= htmlspecialchars($currentUser) ?></strong></span>
+                <div class="nav-user d-flex flex-wrap text-white align-items-center gap-2">
+                    <span class="me-lg-3">Пользователь: <strong><?= htmlspecialchars($currentUser) ?></strong></span>
                     <a href="?logout=1" class="btn btn-sm btn-outline-light">Выход</a>
                 </div>
             </div>
@@ -180,9 +185,9 @@ if (empty($_SESSION['fc_csrf'])) $_SESSION['fc_csrf']=bin2hex(random_bytes(24));
     </nav>
 
     <div class="container">
-        <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="page-head d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
             <h3 class="m-0 text-primary">Управление: <?= htmlspecialchars($currentProject) ?></h3>
-            <div id="global_status_wrapper" style="display: none; width: 300px;">
+            <div id="global_status_wrapper">
                 <div class="progress shadow-sm" style="height: 10px;">
                     <div id="global_progress_bar" class="progress-bar progress-bar-striped progress-bar-animated bg-success" role="progressbar" style="width: 100%"></div>
                 </div>
@@ -240,7 +245,7 @@ if (empty($_SESSION['fc_csrf'])) $_SESSION['fc_csrf']=bin2hex(random_bytes(24));
                             <span id="terminal_work_time" class="small float-end"></span>
                             <progress id="terminal_work_bar" class="d-block w-100 mt-1" aria-labelledby="terminal_work_label" max="100"></progress>
                         </div>
-                        <pre id="log_box" class="bg-dark text-success p-3 m-0 flex-grow-1" style="height: 525px; overflow-y: auto; font-size: 0.85rem; border-radius: 0 0 calc(0.375rem - 1px) calc(0.375rem - 1px);">Здесь будут отображаться этапы выполнения...</pre>
+                        <pre id="log_box" class="log-box flex-grow-1 p-3 m-0">Здесь будут отображаться этапы выполнения...</pre>
                         <div id="terminal_confirm" class="bg-dark px-3 pb-3 text-white" hidden></div>
                     </div>
                 </div>

@@ -1,4 +1,8 @@
 $(document).ready(function () {
+    $('#nav_toggle').on('click', function () {
+        const open = $('#mainNav').toggleClass('show').hasClass('show');
+        $(this).attr('aria-expanded', open ? 'true' : 'false');
+    });
     let statusVersion = 0, waitingTarget = null;
     const terminalNames={directory_statuses:'Ветки в каталогах',get_branches:'Список веток',fc_status:'Привязка',fc_branches:'Ветки remote',fc_preview:'Предпросмотр',fc_bind:'Привязка',fc_check:'Контроль',fc_sync:'Синхронизация',deploy:'Деплой'};
     let terminalStarted=false;
